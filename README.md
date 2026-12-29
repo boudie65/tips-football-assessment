@@ -1,45 +1,52 @@
-# Scorekaart (TIPS) met inloggen en rollen
+# Scorecard (TIPS) with sign-in, roles and 4 languages
 
-React + TypeScript + Vite, met Supabase als database en login.
-Rollen: **admin** (teams, spelers, toewijzingen), **coach** (scores van eigen team invullen), **tc** (technische commissie, alleen lezen voor toegewezen teams).
-De rechten worden afgedwongen in de database (row level security, zie `scorekaart_backend.sql`), niet in de app.
+React + TypeScript + Vite, with Supabase as database and authentication.
 
-> Deze code is geschreven zonder dat hij tegen een echte Supabase-database is gedraaid of gebouwd. Draai eerst `npm run build` en doorloop de tests onderaan voordat je echte data invoert.
+Roles:
+- **admin**: creates teams and players, assigns roles and teams
+- **coach**: reads and enters scores and notes for their own team only
+- **tc** (technical committee): read-only, for assigned teams
 
-## 1. Supabase instellen
-1. Maak een project in een EU-regio (bijvoorbeeld Frankfurt).
-2. Draai `scorekaart_backend.sql` in de SQL-editor.
-3. Authentication > Providers > Email: zet **registratie uit** (Allow new users to sign up). Magic link blijft aan.
-4. Authentication > URL Configuration: vul bij Site URL en Redirect URLs het adres in waar je de app host.
-5. Zet MFA aan op je Supabase-account.
+Permissions are enforced in the database (row level security, see `scorecard_backend.sql`), not in the app.
 
-## 2. Eerste admin
-1. Nodig jezelf uit: Authentication > Users > Invite user.
-2. Log één keer in via de app (er ontstaat automatisch een profiel).
-3. Maak jezelf admin in de SQL-editor:
-   `update profielen set rol = 'admin' where id = '<jouw user-id>';`
+Languages: English, Dutch, French and German. Each user picks one with the selector in the app (saved in the browser; the default follows the browser language). Strings live in `src/i18n.tsx`; to add a language, add a dictionary there and an entry in `LANGS`.
 
-## 3. App lokaal draaien
+> This code was written without being built or run against a real Supabase project. Run `npm run build` first and complete the tests at the bottom before entering real data.
+
+## 1. Set up Supabase
+1. Create a project in an EU region (for example Frankfurt).
+2. Run `scorecard_backend.sql` in the SQL editor.
+3. Authentication > Providers > Email: turn **sign-ups off** (Allow new users to sign up). Magic link stays on.
+4. Authentication > URL Configuration: set the Site URL and Redirect URLs to the address where you host the app.
+5. Turn on MFA for your Supabase account.
+6. Sign-in emails are sent by Supabase: edit the templates under Authentication > Email Templates if you want them in another language.
+
+## 2. First admin
+1. Invite yourself: Authentication > Users > Invite user.
+2. Sign in once through the app (a profile is created automatically).
+3. In the SQL editor: `update profiles set role = 'admin' where id = '<your user id>';`
+
+## 3. Run locally
 ```
 npm install
-cp .env.example .env.local   # vul URL en anon-sleutel in
+cp .env.example .env.local   # fill in URL and anon key
 npm run dev
 ```
-Gebruik alleen de **anon-sleutel**. De service_role-sleutel hoort nooit in de app of in git.
+Use the **anon key** only. Never put the service_role key in the app or in git.
 
-## 4. Online zetten
-`npm run build` maakt de map `dist`. Zet die op Netlify, Vercel of Cloudflare Pages en zet de twee VITE_-variabelen in de omgeving van de host.
+## 4. Deploy
+`npm run build` creates `dist`. Host it on Netlify, Vercel or Cloudflare Pages and set the two VITE_ variables in the host's environment.
 
-## 5. Gebruiken
-- Admin: tab **Beheer**: team aanmaken, voornamen toevoegen, gebruikers een rol geven en aan teams koppelen.
-- Nieuwe gebruikers nodig je uit in het Supabase-dashboard; daarna verschijnen ze onder Gebruikers in Beheer.
-- Coach en tc kiezen na het inloggen hun team en zien heatmap, spinnenweb en teamgemiddelde.
+## 5. Use
+- Admin: **Admin** tab: create teams, add first names, set roles, link users to teams.
+- Invite new users in the Supabase dashboard; they then appear under Users in the Admin tab.
+- Coaches and technical committee members pick their team after signing in and see the heatmap, spider diagrams and team average.
 
-## Tests voor ingebruikname
-1. Coach A ziet alleen spelers en scores van team A en kan geen speler toevoegen.
-2. Coach A kan niets lezen of schrijven in team B.
-3. Een tc-gebruiker leest toegewezen teams, maar scores invullen wordt geweigerd.
-4. Een coach kan zijn eigen rol niet wijzigen.
+## Tests before going live
+1. Coach A sees only team A's players and scores and cannot add a player.
+2. Coach A can neither read nor write anything in team B.
+3. A tc user reads the assigned teams, but entering a score is rejected.
+4. A coach cannot change their own role.
 
 ## Privacy
-Alleen voornaam en optioneel een initiaal; geen geboortedatum. Regel een verwerkersovereenkomst en akkoord van de club (AVG). Zet tweestapsverificatie aan voor admins.
+First name and an optional initial only; no date of birth. Arrange a data processing agreement and the club's approval (GDPR). Enable two-step verification for admins.
